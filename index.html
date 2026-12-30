@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Chi tiêu hàng tháng</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--thu:#257de0;--chi:#f47230;--tk:#00b894;--bad:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--thu:#338ced;--chi:#e76624;--tk:#00a888}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:1120px;margin:auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:28px;padding-bottom:20px}
+h1{font-size:24px;line-height:1.25;margin:0;flex:1 1 240px}
+h2{font-size:18px;margin:0 0 4px}
+.muted{color:var(--ink2);font-size:13px}
+button,input{font:inherit;color:inherit}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--axis);border-radius:8px;background:var(--surface);cursor:pointer}
+button.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--thu);outline-offset:2px}
+section{background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:20px;margin-bottom:20px;min-width:0}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px;align-items:start}
+.months section{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 20px;margin:12px 0 16px}
+.tiles b{display:block;font-size:20px;line-height:1.3;font-weight:600}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink2);margin:8px 0}
+.row{display:grid;grid-template-columns:minmax(90px,34%) 1fr;gap:10px;align-items:center;padding:4px 0;border-radius:4px}
+.row:hover,.row:focus{background:var(--page)}
+.row .name{font-size:14px;overflow-wrap:anywhere}
+.track{display:flex;align-items:center;gap:8px;border-left:1px solid var(--axis)}
+.bar{height:16px;border-radius:0 4px 4px 0;min-width:2px;flex:none}
+.val{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:560px;height:auto}
+svg text{fill:var(--ink2);font-size:12px}
+.hit{fill:transparent}.hit:hover,.hit:focus{fill:var(--ink);fill-opacity:.05;outline:none}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;padding:8px 0;color:var(--ink2);font-size:14px}
+.note{border-left:3px solid var(--bad);padding:4px 10px;font-size:13px;margin:10px 0}
+#gate{max-width:460px;margin:40px auto}
+#gate label{display:block;margin:14px 0 4px;font-weight:600}
+#gate input:not([type=checkbox]){width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
+#gate .check{font-weight:400;display:flex;gap:8px;align-items:center}
+#gate .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:8px;font-size:13px;white-space:pre-line;max-width:260px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chi tiêu hàng tháng</h1>
+  <span id="status" class="muted" role="status"></span>
+  <button id="share" hidden>Sao chép link chia sẻ</button>
+  <button id="reload" hidden>Tải lại</button>
+  <button id="lock" hidden>Khóa</button>
+</header>
+<main>
+  <section id="gate" hidden>
+    <h2>Mở khóa số liệu</h2>
+    <p class="muted">Số liệu chỉ tải về khi nhập đúng mã khóa đã đặt trong Apps Script.</p>
+    <form id="form">
+      <div id="urlBox"><label for="url">Link Apps Script (đuôi /exec)</label><input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <label for="key">Mã khóa</label><input id="key" type="password" autocomplete="current-password" required>
+      <label class="check"><input id="remember" type="checkbox"> Ghi nhớ trên máy này</label>
+      <p id="error" class="note" role="alert" hidden></p>
+      <div class="actions"><button class="primary">Mở</button><button type="button" id="demo">Xem số liệu mẫu</button></div>
+    </form>
+  </section>
+  <section id="fail" hidden>
+    <h2>Chưa tải được số liệu</h2>
+    <p id="failMsg" class="note" role="alert"></p>
+    <button id="retry" class="primary">Thử lại</button>
+  </section>
+  <div id="app"></div>
+</main>
+<div id="tip" hidden></div>
+<script>
+// Để trống cả hai nếu dùng nút "Sao chép link chia sẻ" (nên dùng).
+// Nếu điền cả hai, web mở thẳng, nhưng BẤT KỲ AI vào web hoặc xem repo đều thấy số liệu.
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzyghbtSGFcRipIhMTTVXRguMbL66zX-IlzRCPnd_3G6qYqM7IBSOgb91wolrFJonaoQ/exec';
+const ACCESS_KEY = 'THU_CHI_HANG_THANG_PHONG_THU';
+const REFRESH_MINUTES = 5;
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const short = n => (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tr';
+const el = (tag, attrs = {}, ...kids) => {
+  const svg = ['svg', 'g', 'rect', 'path', 'line', 'text'].includes(tag);
+  const n = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  n.append(...kids.filter(k => k != null));
+  return n;
+};
+
+/* ---------- Đọc cấu trúc Sheet ---------- */
+const norm = s => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+const isSaving = s => /tiết kiệm|đóng hội|gửi tk/i.test(s);
+function num(v, d) {
+  if (typeof v === 'number') return v;
+  const s = norm(d);
+  if (!/^[-(]?[\d.,\s]+\)?\s*(đ|₫|vnd)?$/i.test(s)) return null;
+  const n = Number(s.replace(/\D/g, ''));
+  return /^[-(]/.test(s) ? -n : n;
+}
+function parse(data) {
+  const D = data.display.map(r => r.map(norm)), V = data.values;
+  const width = Math.max(...D.map(r => r.length));
+  const at = (r, c) => D[r]?.[c] ?? '';
+  const n = (r, c) => num(V[r]?.[c], at(r, c));
+  // Mỗi tháng là một khối cột có tiêu đề "Tháng 9/2026" ở vài dòng đầu.
+  const heads = [];
+  for (let c = 0; c < width; c++) for (let r = 0; r < Math.min(5, D.length); r++) {
+    const m = at(r, c).match(/^tháng\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{4}))?$/i);
+    if (m && +m[1] >= 1 && +m[1] <= 12) { heads.push({r, c, m: +m[1], y: m[2] ? +m[2] : null}); break; }
+  }
+  // Tiêu đề thiếu năm: suy ra từ tháng liền kề.
+  for (let i = 1; i < heads.length; i++) if (!heads[i].y && heads[i-1].y) heads[i].y = heads[i-1].y + (heads[i].m < heads[i-1].m ? 1 : 0);
+  for (let i = heads.length - 2; i >= 0; i--) if (!heads[i].y && heads[i+1].y) heads[i].y = heads[i+1].y - (heads[i].m > heads[i+1].m ? 1 : 0);
+
+  const months = [];
+  heads.forEach((h, i) => {
+    const end = heads[i + 1]?.c ?? width;
+    let sumCol = h.c, detCol = h.c + 2, detRow = h.r + 1;
+    for (let c = h.c; c < end; c++) for (let r = h.r; r < D.length; r++) {
+      if (/^tổng thu/i.test(at(r, c))) sumCol = c;
+      if (/^nội dung/i.test(at(r, c))) { detCol = c; detRow = r; }
+    }
+    const M = {m: h.m, y: h.y, label: `Tháng ${h.m}${h.y ? '/' + h.y : ''}`, incomes: [], items: []};
+    let zone = '';
+    for (let r = h.r + 1; r < D.length; r++) {
+      const s = at(r, sumCol), v = n(r, sumCol + 1);
+      if (/^tổng thu/i.test(s)) { M.income = v; zone = 'thu'; }
+      else if (/^tổng chi/i.test(s)) { M.spend = v; zone = ''; }
+      else if (/^còn lại/i.test(s)) { M.left = v; zone = ''; }
+      else if (isSaving(s)) { M.saving = v; zone = ''; }
+      else if (zone === 'thu' && s && v) M.incomes.push({name: s, value: v});
+    }
+    for (let r = detRow + 1; r < D.length; r++) {
+      const s = at(r, detCol), v = n(r, detCol + 1);
+      if (s && v && !/^tổng/i.test(s)) M.items.push({name: s, value: v, saving: isSaving(s)});
+    }
+    const sum = a => a.reduce((t, x) => t + x.value, 0);
+    M.itemSpend = sum(M.items.filter(x => !x.saving));
+    M.income ??= sum(M.incomes);
+    M.spend ??= M.itemSpend;
+    M.saving ??= sum(M.items.filter(x => x.saving));
+    M.left ??= M.income - M.spend - M.saving;
+    if (M.income || M.spend || M.items.length) months.push(M);
+  });
+  months.sort((a, b) => (a.y || 0) - (b.y || 0) || a.m - b.m);
+
+  // Danh sách tài khoản: cột A, B và ghi chú cột C, bên trái khối tháng đầu tiên.
+  const accounts = [];
+  if (!heads.length || heads[0].c >= 2) for (let r = 0; r < D.length; r++) {
+    const v = n(r, 1);
+    if (at(r, 0) && v) accounts.push({name: at(r, 0), value: v, note: heads.length && heads[0].c <= 2 ? '' : at(r, 2)});
+  }
+  return {months, accounts};
+}
+
+/* ---------- Vẽ ---------- */
+const tip = $('tip');
+function hover(node, text) {
+  node.setAttribute('tabindex', 0);
+  node.setAttribute('aria-label', text.replace(/\n/g, ', '));
+  const show = (x, y) => {
+    tip.textContent = text; tip.hidden = false;
+    const b = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - b.width - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - b.height - 8)) + 'px';
+  };
+  node.addEventListener('pointermove', e => show(e.clientX, e.clientY));
+  node.addEventListener('focus', () => { const b = node.getBoundingClientRect(); show(b.left + 20, b.top + 20); });
+  for (const e of ['pointerleave', 'blur']) node.addEventListener(e, () => tip.hidden = true);
+  return node;
+}
+const swatch = c => el('span', {class: 'key', style: `background:var(--${c})`});
+const legend = list => el('div', {class: 'legend'}, ...list.map(([c, t]) => el('span', {}, swatch(c), t)));
+const tile = (name, value, color) => el('div', {}, el('span', {class: 'muted'}, color ? swatch(color) : null, name), el('b', {}, fmt(value) + ' đ'));
+function bars(list, colorOf, extra = () => '') {
+  const max = Math.max(...list.map(x => x.value), 1);
+  return el('div', {}, ...list.map(x => hover(el('div', {class: 'row'},
+    el('span', {class: 'name'}, x.name),
+    el('span', {class: 'track'},
+      el('span', {class: 'bar', style: `width:calc((100% - 90px) * ${Math.max(0, x.value) / max});background:var(--${colorOf(x)})`}),
+      el('span', {class: 'val'}, fmt(x.value)))), `${x.name}\n${fmt(x.value)} đ${extra(x)}`)));
+}
+function trend(all) {
+  const ms = all.slice(-12), S = [['thu', 'income', 'Thu'], ['chi', 'spend', 'Chi'], ['tk', 'saving', 'Tiết kiệm']];
+  const W = 1040, H = 300, L = 52, T = 14, B = 30, ph = H - T - B;
+  const top = Math.max(...ms.flatMap(m => S.map(s => m[s[1]])), 1);
+  const p = 10 ** Math.floor(Math.log10(top / 4)), step = [1, 2, 5, 10].map(k => k * p).find(s => s * 4 >= top);
+  const max = Math.ceil(top / step) * step, y = v => T + ph * (1 - v / max);
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Thu, chi, tiết kiệm theo tháng'});
+  for (let v = 0; v <= max + 1; v += step) svg.append(
+    el('line', {x1: L, x2: W, y1: y(v), y2: y(v), stroke: v ? 'var(--grid)' : 'var(--axis)'}),
+    el('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end'}, short(v)));
+  const band = (W - L) / ms.length, w = Math.min(24, (band * .7 - 4) / 3);
+  ms.forEach((m, i) => {
+    const cx = L + band * (i + .5), x0 = cx - (3 * w + 4) / 2;
+    S.forEach(([c, k], j) => {
+      const h = ph * Math.max(0, m[k]) / max, x = x0 + j * (w + 2), r = Math.min(4, h);
+      if (h > 0) svg.append(el('path', {fill: `var(--${c})`, d: `M${x},${T+ph}v${-(h-r)}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z`}));
+    });
+    svg.append(el('text', {x: cx, y: H - 8, 'text-anchor': 'middle'}, `T${m.m}${m.y ? '/' + m.y : ''}`),
+      hover(el('rect', {class: 'hit', x: cx - band / 2, y: T, width: band, height: ph}),
+        `${m.label}\nThu: ${fmt(m.income)} đ\nChi: ${fmt(m.spend)} đ\nTiết kiệm: ${fmt(m.saving)} đ\nCòn lại: ${fmt(m.left)} đ`));
+  });
+  const table = el('table', {}, el('thead', {}, el('tr', {}, ...['Tháng', 'Thu', 'Chi', 'Tiết kiệm', 'Còn lại'].map(t => el('th', {scope: 'col'}, t)))),
+    el('tbody', {}, ...all.slice().reverse().map(m => el('tr', {}, el('td', {}, m.label), ...[m.income, m.spend, m.saving, m.left].map(v => el('td', {}, fmt(v)))))));
+  return el('section', {}, el('h2', {}, 'Thu, chi và tiết kiệm theo tháng'),
+    all.length > 12 ? el('div', {class: 'muted'}, 'Biểu đồ hiện 12 tháng gần nhất; bảng có đủ các tháng.') : null,
+    legend(S.map(s => [s[0], s[2]])), el('div', {class: 'scroll'}, svg),
+    el('details', {}, el('summary', {}, 'Xem bảng số liệu'), el('div', {class: 'scroll'}, table)));
+}
+function monthCard(m) {
+  const items = m.items.slice().sort((a, b) => b.value - a.value), diff = m.itemSpend - m.spend;
+  return el('section', {}, el('h2', {}, m.label),
+    m.incomes.length ? el('div', {class: 'muted'}, 'Thu từ: ' + m.incomes.map(x => `${x.name} ${fmt(x.value)}`).join(' · ')) : null,
+    el('div', {class: 'tiles'}, tile('Thu', m.income, 'thu'), tile('Chi', m.spend, 'chi'), tile('Tiết kiệm', m.saving, 'tk'), tile('Còn lại', m.left)),
+    items.length ? legend([['chi', 'Khoản chi'], ['tk', 'Tiết kiệm']]) : el('p', {class: 'muted'}, 'Chưa có khoản chi tiết.'),
+    items.length ? bars(items, x => x.saving ? 'tk' : 'chi', x => m.income ? `\n${(x.value / m.income * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}% tổng thu` : '') : null,
+    items.length && Math.abs(diff) >= 1 ? el('p', {class: 'note'}, `Cộng các khoản chi được ${fmt(m.itemSpend)} đ, lệch ${fmt(Math.abs(diff))} đ so với ô Tổng chi trong Sheet.`) : null);
+}
+function render(data, demo) {
+  const {months, accounts} = parse(data), app = $('app');
+  app.replaceChildren();
+  if (demo) app.append(el('p', {class: 'note'}, 'Đang xem số liệu mẫu, không phải số liệu thật.'));
+  if (!months.length) app.append(el('p', {class: 'note'}, 'Không tìm thấy tháng nào. Tiêu đề mỗi khối cần có dạng "Tháng 9/2026" ở 5 dòng đầu.'));
+  else app.append(trend(months), el('div', {class: 'months', style: 'margin-bottom:20px'}, ...months.slice().reverse().map(monthCard)));
+  if (accounts.length) app.append(el('section', {}, el('h2', {}, 'Các khoản trong tài khoản'),
+    el('p', {class: 'muted'}, 'Lấy từ cột A và B của Sheet. Rê chuột vào từng dòng để xem ghi chú ở cột C.'),
+    bars(accounts, () => 'thu', x => x.note ? '\n' + x.note : '')));
+}
+
+/* ---------- Tải dữ liệu ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch { return ''; } },
+  set(k, v, keep) { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch {} },
+  clear() { try { for (const k of ['ct_key', 'ct_url']) { localStorage.removeItem(k); sessionStorage.removeItem(k); } } catch {} }
+};
+let session = null, busy = false;
+function showGate(msg) {
+  session = null; $('app').replaceChildren(); $('gate').hidden = !!(SCRIPT_URL && ACCESS_KEY && msg); $('fail').hidden = !$('gate').hidden; $('failMsg').textContent = msg || ''; $('urlBox').hidden = !!SCRIPT_URL;
+  $('share').hidden = $('reload').hidden = $('lock').hidden = true; $('status').textContent = '';
+  $('error').hidden = !msg; $('error').textContent = msg || '';
+}
+async function load(s) {
+  if (busy) return; busy = true; $('status').textContent = 'Đang tải…';
+  try {
+    // text/plain để trình duyệt không gửi preflight, Apps Script không hỗ trợ preflight.
+    const res = await fetch(s.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({key: s.key})});
+    const data = await res.json();
+    if (data.error) throw Object.assign(new Error(data.error), {badKey: data.badKey});
+    render(data); session = s;
+    store.set('ct_key', s.key, s.keep); store.set('ct_url', s.url, s.keep);
+    $('gate').hidden = $('fail').hidden = true; $('reload').hidden = false; $('lock').hidden = !!ACCESS_KEY;
+    $('share').hidden = !!ACCESS_KEY || location.protocol === 'file:';
+    $('status').textContent = 'Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'});
+  } catch (e) {
+    const msg = e instanceof TypeError || e instanceof SyntaxError ? 'Không kết nối được Apps Script. Kiểm tra mạng, link /exec và quyền truy cập "Bất kỳ ai".' : e.message;
+    if (e.badKey) store.clear();
+    if (session && !e.badKey) $('status').textContent = 'Lỗi tải, đang hiện số liệu cũ';
+    else showGate(msg);
+  } finally { busy = false; }
+}
+const validUrl = u => /^https:\/\/script\.google\.com\/.+\/exec$/.test(u);
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const url = SCRIPT_URL || $('url').value.trim();
+  if (!validUrl(url)) return showGate('Link phải bắt đầu bằng https://script.google.com và kết thúc bằng /exec.');
+  load({url, key: $('key').value, keep: $('remember').checked});
+});
+// Link và mã nằm sau dấu # nên trình duyệt không gửi chúng tới GitHub.
+$('share').onclick = async () => {
+  const link = location.origin + location.pathname + '#' + new URLSearchParams({u: session.url, k: session.key});
+  try { await navigator.clipboard.writeText(link); $('status').textContent = 'Đã sao chép link chia sẻ'; }
+  catch { prompt('Sao chép link này:', link); }
+};
+$('reload').onclick = () => session && load(session);
+$('lock').onclick = () => { store.clear(); $('key').value = ''; showGate(); };
+setInterval(() => session && !document.hidden && load(session), REFRESH_MINUTES * 60000);
+
+function sample() {
+  const names = ['Tiền đóng hội', 'Tiền gửi tiết kiệm', 'Tiền nhà', 'Tiền ăn', 'Quần áo', 'Tiền xăng xe', 'Chi phí phát sinh'];
+  const values = Array.from({length: 10}, () => []);
+  [['Tổng quỹ', 50e6], ['Quỹ khẩn cấp', 20e6, 'ví dụ ghi chú'], ['Quỹ du lịch', 30e6]].forEach((r, i) => values[i] = r);
+  [10, 11, 12, 1].forEach((m, i) => {
+    const c = 4 + i * 4, v = [2e6, 3e6, 4e6, 3e6 + i * 2e5, 5e5 + i * 3e5, 4e5, 1e6 - i * 2e5];
+    const chi = v.slice(2).reduce((a, b) => a + b, 0), thu = 16e6 + i * 5e5;
+    const put = (r, k, x) => values[r][c + k] = x;
+    put(0, 0, `Tháng ${m}/${m === 1 ? 2031 : 2030}`); put(1, 0, 'Tổng hợp'); put(1, 2, 'Chi tiết các khoản chi');
+    [['Tổng thu', thu], ['Lương A', 10e6], ['Lương B', thu - 10e6], ['Tiền gửi tk', 5e6], ['Tổng chi', chi], ['Còn lại', thu - chi - 5e6]].forEach((r, j) => { put(2 + j, 0, r[0]); put(2 + j, 1, r[1]); });
+    put(2, 2, 'Nội dung'); put(2, 3, 'Số tiền'); names.forEach((t, j) => { put(3 + j, 2, t); put(3 + j, 3, v[j]); });
+  });
+  const full = values.map(r => Array.from({length: 20}, (_, i) => r[i] ?? ''));
+  return {values: full, display: full.map(r => r.map(x => typeof x === 'number' ? fmt(x) : x))};
+}
+$('demo').onclick = () => { $('gate').hidden = true; $('lock').hidden = false; $('status').textContent = ''; render(sample(), true); };
+
+function start() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('k') && validUrl(h.get('u') || '')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    return load({url: h.get('u'), key: h.get('k'), keep: true});
+  }
+  if (SCRIPT_URL && ACCESS_KEY) return load({url: SCRIPT_URL, key: ACCESS_KEY, keep: false});
+  const url = SCRIPT_URL || store.get('ct_url'), key = store.get('ct_key');
+  let keep = false; try { keep = !!localStorage.getItem('ct_key'); } catch {}
+  if (url && key) load({url, key, keep}); else showGate();
+}
+$('retry').onclick = start;
+addEventListener('hashchange', start);
+start();
+</script>
+</body>
+</html>
