@@ -5,49 +5,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Chi tiêu hàng tháng</title>
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--thu:#257de0;--chi:#f47230;--tk:#00b894;--bad:#dc3c3d}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--thu:#338ced;--chi:#e76624;--tk:#00a888}}
+:root{color-scheme:light;--page:#e9f1ed;--surface:#fff;--sunk:#f3f7f5;--ink:#0d2b23;--ink2:#4d665e;--grid:#dbe6e1;--axis:#a9bdb5;--brand:#0b5c43;--on-brand:#fff;--thu:#0a6b48;--chi:#ef6a3a;--tk:#3a6fd8;--rest:#c9d8d1;--bad:#c4232c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0c1613;--surface:#14211d;--sunk:#1a2a25;--ink:#e6f0ec;--ink2:#9bb0a8;--grid:#263a33;--axis:#466057;--brand:#a5e3c9;--on-brand:#0a2a1f;--thu:#12a06f;--chi:#e4632f;--tk:#5a8cf0;--rest:#3a5148;--bad:#ff8a8a}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main,header{max-width:1120px;margin:auto;padding:0 20px}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:28px;padding-bottom:20px}
-h1{font-size:24px;line-height:1.25;margin:0;flex:1 1 240px}
-h2{font-size:18px;margin:0 0 4px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:1160px;margin:auto;padding:0 24px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:28px;padding-bottom:20px}
+main{padding-bottom:56px}
+h1{font-size:22px;font-weight:700;line-height:1.3;margin:0;flex:1 1 220px}
+h2{font-size:32px;font-weight:700;line-height:1.2;letter-spacing:-.02em;margin:0}
+h3{font-size:16px;font-weight:600;line-height:1.4;margin:0 0 10px}
+p{margin:0}
 .muted{color:var(--ink2);font-size:13px}
 button,input{font:inherit;color:inherit}
-button{min-height:40px;padding:6px 14px;border:1px solid var(--axis);border-radius:8px;background:var(--surface);cursor:pointer}
-button.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--thu);outline-offset:2px}
-section{background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:20px;margin-bottom:20px;min-width:0}
-.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px;align-items:start}
-.months section{margin:0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 20px;margin:12px 0 16px}
-.tiles b{display:block;font-size:20px;line-height:1.3;font-weight:600}
-.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink2);margin:8px 0}
-.row{display:grid;grid-template-columns:minmax(90px,34%) 1fr;gap:10px;align-items:center;padding:4px 0;border-radius:4px}
-.row:hover,.row:focus{background:var(--page)}
-.row .name{font-size:14px;overflow-wrap:anywhere}
+button{min-height:40px;padding:6px 14px;border:1px solid var(--axis);border-radius:8px;background:none;cursor:pointer}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:600}
+:focus-visible{outline:3px solid var(--tk);outline-offset:2px}
+.panel{background:var(--surface);border-radius:14px;padding:24px;margin-bottom:16px;min-width:0}
+/* Tờ lịch: vừa là bộ lọc, vừa cho thấy mỗi tháng tiêu bao nhiêu phần thu nhập */
+.years{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
+.years button{border-color:transparent;font-weight:600;font-size:17px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.years button[aria-pressed=true]{color:var(--ink);border-radius:0;box-shadow:inset 0 -3px var(--brand)}
+.years .all{margin-left:auto;font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.cal button{display:grid;gap:4px;align-content:start;text-align:left;min-height:92px;padding:10px;border:0;border-radius:6px;background:var(--sunk)}
+.cal button:not(:disabled):hover{background:var(--grid)}
+.cal strong{font-size:26px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.cal span{font-size:12px;color:var(--ink2);white-space:nowrap}
+.cal button:disabled{background:none;box-shadow:inset 0 0 0 1px var(--grid);cursor:default;color:var(--ink2)}
+.cal button:disabled strong{font-weight:400}
+.cal button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+.cal button[aria-pressed=true] span{color:inherit}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--rest);margin-top:4px}
+.mini i{display:block}
+.cal button[aria-pressed=true] .mini{box-shadow:0 0 0 2px var(--on-brand)}
+.head{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+.split{display:flex;gap:2px;height:28px;margin-bottom:18px}
+.split div{border-radius:4px;min-width:3px;padding:0 8px;font-size:13px;font-weight:600;line-height:28px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
+.tiles b{display:block;font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+.neg{color:var(--bad)}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+.stack+.stack{margin-top:26px}
+.row{display:grid;grid-template-columns:minmax(90px,36%) 1fr;gap:12px;align-items:center;padding:5px 0;border-radius:4px}
+.row:hover{background:var(--sunk)}
+.row .name{overflow-wrap:anywhere;line-height:1.35}
+.row .name small{display:block;color:var(--ink2);font-size:12px}
 .track{display:flex;align-items:center;gap:8px;border-left:1px solid var(--axis)}
 .bar{height:16px;border-radius:0 4px 4px 0;min-width:2px;flex:none}
 .val{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
-svg{display:block;width:100%;min-width:560px;height:auto}
+svg{display:block}
 svg text{fill:var(--ink2);font-size:12px}
-.hit{fill:transparent}.hit:hover,.hit:focus{fill:var(--ink);fill-opacity:.05;outline:none}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-summary{cursor:pointer;padding:8px 0;color:var(--ink2);font-size:14px}
-.note{border-left:3px solid var(--bad);padding:4px 10px;font-size:13px;margin:10px 0}
-#gate{max-width:460px;margin:40px auto}
-#gate label{display:block;margin:14px 0 4px;font-weight:600}
-#gate input:not([type=checkbox]){width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
+svg text.on{fill:var(--ink);font-weight:700}
+.sel{fill:var(--sunk)}
+.hit{fill:transparent;cursor:pointer}.hit:hover{fill:var(--ink);fill-opacity:.05}.hit:focus-visible{outline:none;stroke:var(--tk);stroke-width:3}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+summary{cursor:pointer;padding:12px 0 4px;color:var(--ink2);font-size:14px}
+.note{border-left:3px solid var(--bad);padding:4px 12px;font-size:14px;margin:14px 0}
+#gate,#fail{max-width:460px;margin:40px auto}
+#gate h2,#fail h2{font-size:24px;margin-bottom:6px}
+#gate label{display:block;margin:16px 0 4px;font-weight:600}
+#gate input:not([type=checkbox]){width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--axis);border-radius:8px;background:var(--sunk)}
 #gate .check{font-weight:400;display:flex;gap:8px;align-items:center}
 #gate .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:8px;font-size:13px;white-space:pre-line;max-width:260px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 12px;border-radius:8px;font-size:13px;white-space:pre-line;max-width:260px}
+@media(max-width:860px){.cal{grid-template-columns:repeat(6,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr);row-gap:0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){main,header{padding-left:14px;padding-right:14px}.panel{padding:18px 16px}.cal{grid-template-columns:repeat(4,minmax(0,1fr))}.cal button{min-height:80px;padding:8px}.tiles b{font-size:18px}h2{font-size:27px}.years .all{margin-left:0}}
 </style>
 </head>
 <body>
@@ -59,7 +95,7 @@ summary{cursor:pointer;padding:8px 0;color:var(--ink2);font-size:14px}
   <button id="lock" hidden>Khóa</button>
 </header>
 <main>
-  <section id="gate" hidden>
+  <section id="gate" class="panel" hidden>
     <h2>Mở khóa số liệu</h2>
     <p class="muted">Số liệu chỉ tải về khi nhập đúng mã khóa đã đặt trong Apps Script.</p>
     <form id="form">
@@ -70,7 +106,7 @@ summary{cursor:pointer;padding:8px 0;color:var(--ink2);font-size:14px}
       <div class="actions"><button class="primary">Mở</button><button type="button" id="demo">Xem số liệu mẫu</button></div>
     </form>
   </section>
-  <section id="fail" hidden>
+  <section id="fail" class="panel" hidden>
     <h2>Chưa tải được số liệu</h2>
     <p id="failMsg" class="note" role="alert"></p>
     <button id="retry" class="primary">Thử lại</button>
@@ -81,8 +117,8 @@ summary{cursor:pointer;padding:8px 0;color:var(--ink2);font-size:14px}
 <script>
 // Để trống cả hai nếu dùng nút "Sao chép link chia sẻ" (nên dùng).
 // Nếu điền cả hai, web mở thẳng, nhưng BẤT KỲ AI vào web hoặc xem repo đều thấy số liệu.
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzyghbtSGFcRipIhMTTVXRguMbL66zX-IlzRCPnd_3G6qYqM7IBSOgb91wolrFJonaoQ/exec';
-const ACCESS_KEY = 'THU_CHI_HANG_THANG_PHONG_THU';
+const SCRIPT_URL = '';
+const ACCESS_KEY = '';
 const REFRESH_MINUTES = 5;
 
 const $ = id => document.getElementById(id);
@@ -165,8 +201,6 @@ function parse(data) {
 /* ---------- Vẽ ---------- */
 const tip = $('tip');
 function hover(node, text) {
-  node.setAttribute('tabindex', 0);
-  node.setAttribute('aria-label', text.replace(/\n/g, ', '));
   const show = (x, y) => {
     tip.textContent = text; tip.hidden = false;
     const b = tip.getBoundingClientRect();
@@ -179,63 +213,150 @@ function hover(node, text) {
   return node;
 }
 const swatch = c => el('span', {class: 'key', style: `background:var(--${c})`});
-const legend = list => el('div', {class: 'legend'}, ...list.map(([c, t]) => el('span', {}, swatch(c), t)));
-const tile = (name, value, color) => el('div', {}, el('span', {class: 'muted'}, color ? swatch(color) : null, name), el('b', {}, fmt(value) + ' đ'));
-function bars(list, colorOf, extra = () => '') {
+const pct = (a, b) => (b ? a / b * 100 : 0).toLocaleString('vi-VN', {maximumFractionDigits: 0}) + '%';
+const total = (ms, k) => ms.reduce((t, m) => t + (m[k] || 0), 0);
+
+// Bộ lọc: 'all' hoặc một năm / một tháng cụ thể.
+let model = null, isDemo = false, pick = null;
+const chosen = () => model.months.filter(m => (pick.y === 'all' || m.y === pick.y) && (pick.m === 'all' || m.m === pick.m));
+function choose(y, m) { pick = {y, m}; draw(); }
+
+function bars(list, color, whole) {
   const max = Math.max(...list.map(x => x.value), 1);
-  return el('div', {}, ...list.map(x => hover(el('div', {class: 'row'},
-    el('span', {class: 'name'}, x.name),
-    el('span', {class: 'track'},
-      el('span', {class: 'bar', style: `width:calc((100% - 90px) * ${Math.max(0, x.value) / max});background:var(--${colorOf(x)})`}),
-      el('span', {class: 'val'}, fmt(x.value)))), `${x.name}\n${fmt(x.value)} đ${extra(x)}`)));
+  return el('div', {}, ...list.map(x => {
+    const row = el('div', {class: 'row'},
+      el('span', {class: 'name'}, x.name, x.note ? el('small', {}, x.note) : null),
+      el('span', {class: 'track'},
+        el('span', {class: 'bar', style: `width:calc((100% - 92px) * ${Math.max(0, x.value) / max});background:var(--${color})`}),
+        el('span', {class: 'val'}, fmt(x.value))));
+    return whole ? hover(row, `${x.name}\n${fmt(x.value)} đ\n${pct(x.value, whole)} tổng thu`) : row;
+  }));
 }
-function trend(all) {
-  const ms = all.slice(-12), S = [['thu', 'income', 'Thu'], ['chi', 'spend', 'Chi'], ['tk', 'saving', 'Tiết kiệm']];
-  const W = 1040, H = 300, L = 52, T = 14, B = 30, ph = H - T - B;
+// Gộp các khoản trùng tên khi xem nhiều tháng.
+function merge(lists) {
+  const map = new Map();
+  for (const x of lists.flat()) {
+    const k = x.name.toLowerCase(), o = map.get(k);
+    if (o) o.value += x.value; else map.set(k, {name: x.name, value: x.value});
+  }
+  return [...map.values()].sort((a, b) => b.value - a.value);
+}
+
+function calendar() {
+  const years = [...new Set(model.months.map(m => m.y))].sort((a, b) => b - a);
+  const btn = (key, on, cls, label, go) => {
+    const b = el('button', {type: 'button', 'aria-pressed': on, 'data-f': key, class: cls}, label);
+    b.onclick = go; return b;
+  };
+  const keep = y => pick.m !== 'all' && (y === 'all' || model.months.some(m => m.y === y && m.m === pick.m)) ? pick.m : 'all';
+  const nav = el('div', {class: 'years', role: 'group', 'aria-label': 'Chọn năm'},
+    ...years.map(y => btn('y' + y, pick.y === y, '', y ? String(y) : 'Chưa rõ năm', () => choose(y, keep(y)))),
+    years.length > 1 ? btn('yall', pick.y === 'all', '', 'Mọi năm', () => choose('all', keep('all'))) : null,
+    btn('mall', pick.m === 'all', 'all', pick.y === 'all' ? 'Mọi tháng' : 'Cả năm', () => choose(pick.y, 'all')));
+  const cal = el('div', {class: 'cal', role: 'group', 'aria-label': 'Chọn tháng'});
+  for (let i = 1; i <= 12; i++) {
+    const ms = model.months.filter(m => m.m === i && (pick.y === 'all' || m.y === pick.y)), on = pick.m === i;
+    const b = el('button', {type: 'button', 'aria-pressed': on, 'data-f': 'm' + i}, el('strong', {}, String(i)));
+    if (!ms.length) { b.disabled = true; b.setAttribute('aria-label', `Tháng ${i}, chưa có số liệu`); }
+    else {
+      const thu = total(ms, 'income'), chi = total(ms, 'spend'), tk = total(ms, 'saving'), base = Math.max(thu, chi + tk, 1);
+      b.append(el('span', {}, 'chi ' + short(chi)), el('div', {class: 'mini'},
+        el('i', {style: `width:${chi / base * 100}%;background:var(--chi)`}), el('i', {style: `width:${tk / base * 100}%;background:var(--tk)`})));
+      b.setAttribute('aria-label', `Tháng ${i}, chi ${fmt(chi)} đồng`);
+      b.onclick = () => choose(pick.y, on ? 'all' : i);
+    }
+    cal.append(b);
+  }
+  return el('section', {class: 'panel', 'aria-label': 'Tìm theo năm và tháng'}, nav, cal);
+}
+
+function summary(ms) {
+  const one = ms.length === 1 ? ms[0] : null;
+  const thu = total(ms, 'income'), chi = total(ms, 'spend'), tk = total(ms, 'saving'), left = total(ms, 'left');
+  const title = one ? one.label : pick.m !== 'all' ? `Tháng ${pick.m} các năm` : pick.y === 'all' ? 'Tất cả các năm' : `Năm ${pick.y}`;
+  let sub = one ? '' : `${ms.length} tháng có số liệu, trung bình chi ${fmt(chi / ms.length)} đ mỗi tháng`;
+  if (one) {
+    const prev = model.months[model.months.indexOf(one) - 1];
+    if (prev) {
+      const d = one.spend - prev.spend;
+      sub = d ? `Chi ${d > 0 ? 'nhiều' : 'ít'} hơn ${prev.label.toLowerCase()} ${fmt(Math.abs(d))} đ` : `Chi bằng ${prev.label.toLowerCase()}`;
+    }
+  }
+  const base = Math.max(thu, chi + tk, 1);
+  const split = el('div', {class: 'split', role: 'img', 'aria-label': `Chi ${pct(chi, thu)}, tiết kiệm ${pct(tk, thu)} tổng thu`});
+  for (const [n, v, c, ink] of [['Chi', chi, 'chi', '#0b0b0b'], ['Tiết kiệm', tk, 'tk', '#fff'], ['Còn lại', Math.max(0, thu - chi - tk), 'rest', 'var(--ink)']])
+    if (v > 0) split.append(hover(el('div', {style: `flex:${v / base} 1 0;background:var(--${c});color:${ink}`}, v / base > .12 ? pct(v, thu) : ''), `${n}\n${fmt(v)} đ\n${pct(v, thu)} tổng thu`));
+  const tile = (name, v, c) => el('div', {}, el('span', {class: 'muted'}, c ? swatch(c) : null, name), el('b', {class: v < 0 ? 'neg' : ''}, fmt(v) + ' đ'));
+  const warn = one && one.items.length && Math.abs(one.itemSpend - one.spend) >= 1
+    ? el('p', {class: 'note'}, `Cộng các khoản chi được ${fmt(one.itemSpend)} đ, lệch ${fmt(Math.abs(one.itemSpend - one.spend))} đ so với ô Tổng chi trong Sheet.`) : null;
+  return el('section', {class: 'panel'}, el('div', {class: 'head'}, el('h2', {}, title), el('span', {class: 'muted'}, sub)),
+    split, el('div', {class: 'tiles'}, tile('Tổng thu', thu), tile('Chi', chi, 'chi'), tile('Tiết kiệm', tk, 'tk'), tile('Còn lại', left, 'rest')), warn);
+}
+
+function details(ms) {
+  const thu = total(ms, 'income');
+  const spend = merge(ms.map(m => m.items.filter(x => !x.saving))), save = merge(ms.map(m => m.items.filter(x => x.saving))), inc = merge(ms.map(m => m.incomes));
+  const stack = (t, list, c) => list.length ? el('div', {class: 'stack'}, el('h3', {}, t), bars(list, c, thu)) : null;
+  const side = [stack('Nguồn thu', inc, 'thu'), stack('Tiết kiệm', save, 'tk')].filter(Boolean);
+  return el('div', {class: 'cols'},
+    el('section', {class: 'panel'}, el('h3', {}, 'Tiền đã chi vào đâu'), spend.length ? bars(spend, 'chi', thu) : el('p', {class: 'muted'}, 'Chưa có khoản chi nào trong Sheet.')),
+    side.length ? el('section', {class: 'panel'}, ...side) : null);
+}
+
+function trend(ms, width) {
+  const S = [['thu', 'income', 'Thu'], ['chi', 'spend', 'Chi'], ['tk', 'saving', 'Tiết kiệm']];
+  const L = 46, T = 10, B = 30, H = 270, ph = H - T - B, W = Math.max(width, L + ms.length * 62);
   const top = Math.max(...ms.flatMap(m => S.map(s => m[s[1]])), 1);
   const p = 10 ** Math.floor(Math.log10(top / 4)), step = [1, 2, 5, 10].map(k => k * p).find(s => s * 4 >= top);
   const max = Math.ceil(top / step) * step, y = v => T + ph * (1 - v / max);
-  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Thu, chi, tiết kiệm theo tháng'});
-  for (let v = 0; v <= max + 1; v += step) svg.append(
+  const svg = el('svg', {width: W, height: H, role: 'group', 'aria-label': 'Thu, chi, tiết kiệm theo tháng'});
+  const band = (W - L) / ms.length, w = Math.min(22, (band * .72 - 4) / 3);
+  const isOn = m => pick.m !== 'all' && m.m === pick.m && m.y === pick.y;
+  ms.forEach((m, i) => { if (isOn(m)) svg.append(el('rect', {class: 'sel', x: L + band * i, y: T, width: band, height: ph + B, rx: 6})); });
+  for (let v = 0; v <= max * 1.001; v += step) svg.append(
     el('line', {x1: L, x2: W, y1: y(v), y2: y(v), stroke: v ? 'var(--grid)' : 'var(--axis)'}),
     el('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end'}, short(v)));
-  const band = (W - L) / ms.length, w = Math.min(24, (band * .7 - 4) / 3);
   ms.forEach((m, i) => {
     const cx = L + band * (i + .5), x0 = cx - (3 * w + 4) / 2;
     S.forEach(([c, k], j) => {
       const h = ph * Math.max(0, m[k]) / max, x = x0 + j * (w + 2), r = Math.min(4, h);
-      if (h > 0) svg.append(el('path', {fill: `var(--${c})`, d: `M${x},${T+ph}v${-(h-r)}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z`}));
+      if (h > 0) svg.append(el('path', {fill: `var(--${c})`, d: `M${x},${T + ph}v${-(h - r)}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}v${h - r}z`}));
     });
-    svg.append(el('text', {x: cx, y: H - 8, 'text-anchor': 'middle'}, `T${m.m}${m.y ? '/' + m.y : ''}`),
-      hover(el('rect', {class: 'hit', x: cx - band / 2, y: T, width: band, height: ph}),
-        `${m.label}\nThu: ${fmt(m.income)} đ\nChi: ${fmt(m.spend)} đ\nTiết kiệm: ${fmt(m.saving)} đ\nCòn lại: ${fmt(m.left)} đ`));
+    const hit = el('rect', {class: 'hit', x: L + band * i, y: T, width: band, height: ph + B, rx: 6, tabindex: 0, role: 'button', 'data-f': `t${m.y}-${m.m}`, 'aria-label': `Xem ${m.label}: thu ${fmt(m.income)}, chi ${fmt(m.spend)}, tiết kiệm ${fmt(m.saving)}`});
+    hit.onclick = () => choose(m.y, m.m);
+    hit.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(m.y, m.m); } };
+    svg.append(el('text', {x: cx, y: H - 9, 'text-anchor': 'middle', class: isOn(m) ? 'on' : ''}, pick.y === 'all' && m.y ? `${m.m}/${m.y}` : `Tháng ${m.m}`.replace(band < 58 ? 'Tháng ' : /$^/, 'T')),
+      hover(hit, `${m.label}\nThu: ${fmt(m.income)} đ\nChi: ${fmt(m.spend)} đ\nTiết kiệm: ${fmt(m.saving)} đ\nCòn lại: ${fmt(m.left)} đ`));
   });
   const table = el('table', {}, el('thead', {}, el('tr', {}, ...['Tháng', 'Thu', 'Chi', 'Tiết kiệm', 'Còn lại'].map(t => el('th', {scope: 'col'}, t)))),
-    el('tbody', {}, ...all.slice().reverse().map(m => el('tr', {}, el('td', {}, m.label), ...[m.income, m.spend, m.saving, m.left].map(v => el('td', {}, fmt(v)))))));
-  return el('section', {}, el('h2', {}, 'Thu, chi và tiết kiệm theo tháng'),
-    all.length > 12 ? el('div', {class: 'muted'}, 'Biểu đồ hiện 12 tháng gần nhất; bảng có đủ các tháng.') : null,
-    legend(S.map(s => [s[0], s[2]])), el('div', {class: 'scroll'}, svg),
-    el('details', {}, el('summary', {}, 'Xem bảng số liệu'), el('div', {class: 'scroll'}, table)));
+    el('tbody', {}, ...ms.slice().reverse().map(m => el('tr', {}, el('td', {}, m.label), ...[m.income, m.spend, m.saving, m.left].map(v => el('td', {}, fmt(v)))))));
+  const box = el('details', {}, el('summary', {}, 'Xem bảng số liệu'), el('div', {class: 'scroll'}, table));
+  box.open = tableOpen; box.ontoggle = () => tableOpen = box.open;
+  return el('section', {class: 'panel'}, el('h3', {}, pick.y === 'all' ? 'So sánh các tháng' : `Các tháng trong năm ${pick.y || ''}`),
+    el('div', {class: 'legend'}, ...S.map(s => el('span', {}, swatch(s[0]), s[2]))), el('div', {class: 'scroll'}, svg), box);
 }
-function monthCard(m) {
-  const items = m.items.slice().sort((a, b) => b.value - a.value), diff = m.itemSpend - m.spend;
-  return el('section', {}, el('h2', {}, m.label),
-    m.incomes.length ? el('div', {class: 'muted'}, 'Thu từ: ' + m.incomes.map(x => `${x.name} ${fmt(x.value)}`).join(' · ')) : null,
-    el('div', {class: 'tiles'}, tile('Thu', m.income, 'thu'), tile('Chi', m.spend, 'chi'), tile('Tiết kiệm', m.saving, 'tk'), tile('Còn lại', m.left)),
-    items.length ? legend([['chi', 'Khoản chi'], ['tk', 'Tiết kiệm']]) : el('p', {class: 'muted'}, 'Chưa có khoản chi tiết.'),
-    items.length ? bars(items, x => x.saving ? 'tk' : 'chi', x => m.income ? `\n${(x.value / m.income * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}% tổng thu` : '') : null,
-    items.length && Math.abs(diff) >= 1 ? el('p', {class: 'note'}, `Cộng các khoản chi được ${fmt(m.itemSpend)} đ, lệch ${fmt(Math.abs(diff))} đ so với ô Tổng chi trong Sheet.`) : null);
+let tableOpen = false;
+
+function draw() {
+  const app = $('app'), focus = document.activeElement?.getAttribute?.('data-f');
+  tip.hidden = true;
+  const out = [];
+  if (isDemo) out.push(el('p', {class: 'note'}, 'Đang xem số liệu mẫu, không phải số liệu thật.'));
+  if (!model.months.length) out.push(el('p', {class: 'note'}, 'Không tìm thấy tháng nào. Tiêu đề mỗi khối cần có dạng "Tháng 9/2026" ở 5 dòng đầu của Sheet.'));
+  else {
+    if (!pick || !chosen().length) { const last = model.months.at(-1); pick = {y: last.y, m: last.m}; }
+    const ms = chosen(), pad = innerWidth <= 520 ? 32 : 48;
+    out.push(calendar(), summary(ms), details(ms),
+      trend(pick.y === 'all' ? ms : model.months.filter(m => m.y === pick.y), app.clientWidth - pad));
+  }
+  if (model.accounts.length) out.push(el('section', {class: 'panel'}, el('h3', {}, 'Các khoản trong tài khoản'), bars(model.accounts, 'thu')));
+  app.replaceChildren(...out);
+  if (focus) app.querySelector(`[data-f="${focus}"]`)?.focus({preventScroll: true});
+  tip.hidden = true;
 }
-function render(data, demo) {
-  const {months, accounts} = parse(data), app = $('app');
-  app.replaceChildren();
-  if (demo) app.append(el('p', {class: 'note'}, 'Đang xem số liệu mẫu, không phải số liệu thật.'));
-  if (!months.length) app.append(el('p', {class: 'note'}, 'Không tìm thấy tháng nào. Tiêu đề mỗi khối cần có dạng "Tháng 9/2026" ở 5 dòng đầu.'));
-  else app.append(trend(months), el('div', {class: 'months', style: 'margin-bottom:20px'}, ...months.slice().reverse().map(monthCard)));
-  if (accounts.length) app.append(el('section', {}, el('h2', {}, 'Các khoản trong tài khoản'),
-    el('p', {class: 'muted'}, 'Lấy từ cột A và B của Sheet. Rê chuột vào từng dòng để xem ghi chú ở cột C.'),
-    bars(accounts, () => 'thu', x => x.note ? '\n' + x.note : '')));
-}
+function render(data, demo) { model = parse(data); if (isDemo !== !!demo) pick = null; isDemo = !!demo; draw(); }
+let lastWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if ($('app').childElementCount) draw(); } });
 
 /* ---------- Tải dữ liệu ---------- */
 const store = {
