@@ -82,8 +82,19 @@ summary{cursor:pointer;padding:12px 0 4px;color:var(--ink2);font-size:14px}
 #gate .check{font-weight:400;display:flex;gap:8px;align-items:center}
 #gate .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 12px;border-radius:8px;font-size:13px;white-space:pre-line;max-width:260px}
+.ai-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.ai-top h3{margin:0}
+.ai p{max-width:70ch}
+.ai .lead{font-size:17px;margin:14px 0 24px}
+.ai h4{font-size:15px;font-weight:600;margin:26px 0 4px}
+.ai dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 32px}
+.ai dt{font-weight:600}.ai dd{margin:2px 0 0;color:var(--ink2)}
+.tip{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--grid)}
+.tip>p{grid-column:2/-1;color:var(--ink2);font-size:14px}
+.act{font-weight:600}.amt{font-variant-numeric:tabular-nums;text-align:right}
+.ai .sum{margin-top:14px;font-weight:600}
 @media(max-width:860px){.cal{grid-template-columns:repeat(6,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr);row-gap:0}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){main,header{padding-left:14px;padding-right:14px}.panel{padding:18px 16px}.cal{grid-template-columns:repeat(4,minmax(0,1fr))}.cal button{min-height:80px;padding:8px}.tiles b{font-size:18px}h2{font-size:27px}.years .all{margin-left:0}}
+@media(max-width:520px){main,header{padding-left:14px;padding-right:14px}.panel{padding:18px 16px}.cal{grid-template-columns:repeat(4,minmax(0,1fr))}.cal button{min-height:80px;padding:8px}.tip{grid-template-columns:64px minmax(0,1fr)}.tip .amt{grid-column:2;text-align:left}.tiles b{font-size:18px}h2{font-size:27px}.years .all{margin-left:0}}
 </style>
 </head>
 <body>
@@ -103,7 +114,7 @@ summary{cursor:pointer;padding:12px 0 4px;color:var(--ink2);font-size:14px}
       <label for="key">Mã khóa</label><input id="key" type="password" autocomplete="current-password" required>
       <label class="check"><input id="remember" type="checkbox"> Ghi nhớ trên máy này</label>
       <p id="error" class="note" role="alert" hidden></p>
-      <div class="actions"><button class="primary">Mở</button><button type="button" id="demo">Xem số liệu mẫu</button></div>
+      <div class="actions"><button class="primary">Mở</button></div>
     </form>
   </section>
   <section id="fail" class="panel" hidden>
@@ -217,7 +228,7 @@ const pct = (a, b) => (b ? a / b * 100 : 0).toLocaleString('vi-VN', {maximumFrac
 const total = (ms, k) => ms.reduce((t, m) => t + (m[k] || 0), 0);
 
 // Bộ lọc: 'all' hoặc một năm / một tháng cụ thể.
-let model = null, isDemo = false, pick = null;
+let model = null, pick = null;
 const chosen = () => model.months.filter(m => (pick.y === 'all' || m.y === pick.y) && (pick.m === 'all' || m.m === pick.m));
 function choose(y, m) { pick = {y, m}; draw(); }
 
@@ -337,16 +348,81 @@ function trend(ms, width) {
 }
 let tableOpen = false;
 
+/* ---------- Nhận xét bằng AI ---------- */
+const adviceStore = new Map();
+// Mức mỗi tháng của từng khoản trong kỳ đang xem.
+function monthly(ms) {
+  return merge(ms.map(m => m.items)).map(x => ({ten: x.name, so_tien: Math.round(x.value / ms.length), loai: isSaving(x.name) ? 'tiết kiệm' : 'chi'}));
+}
+function adviceData(ms) {
+  const pack = m => ({thang: m.label, thu: m.income, chi: m.spend, tiet_kiem: m.saving, con_lai: m.left});
+  const years = [...new Set(model.months.map(m => m.y).filter(Boolean))];
+  return {
+    pham_vi: ms.length === 1 ? ms[0].label : `${ms.length} tháng, từ ${ms[0].label} đến ${ms.at(-1).label}`,
+    con_lai_moi_thang: Math.round(total(ms, 'left') / ms.length),
+    khoan_hien_tai: monthly(ms),
+    cac_thang: model.months.slice(-36).map(m => ({...pack(m), khoan: Object.fromEntries(merge([m.items]).map(x => [x.name, x.value]))})),
+    cac_nam: years.map(y => { const a = model.months.filter(m => m.y === y), avg = k => Math.round(total(a, k) / a.length);
+      return {nam: y, so_thang: a.length, trung_binh_thang: {thu: avg('income'), chi: avg('spend'), tiet_kiem: avg('saving'), con_lai: avg('left')}, khoan_trung_binh: Object.fromEntries(monthly(a).map(x => [x.ten, x.so_tien]))}; }),
+    // Không gửi ghi chú ở cột C.
+    tai_khoan: model.accounts.map(a => ({ten: a.name, so_tien: a.value}))
+  };
+}
+async function askAI(id, data, force) {
+  const s = session, old = adviceStore.get(id);
+  adviceStore.set(id, {loading: true}); draw();
+  try {
+    const res = await post(s, {action: 'analyze', data, force});
+    if (res.error) throw new Error(res.error);
+    if (!res.ai) throw new Error('Apps Script đang chạy bản cũ. Dán Code.gs mới rồi deploy New version.');
+    adviceStore.set(id, {ai: res.ai});
+  } catch (e) {
+    adviceStore.set(id, {ai: old?.ai, error: e instanceof TypeError || e instanceof SyntaxError ? 'Không kết nối được Apps Script. Kiểm tra mạng rồi thử lại.' : e.message});
+  }
+  if (session && $('app').childElementCount) draw();
+}
+function advice(ms) {
+  const data = adviceData(ms), id = JSON.stringify(data), st = adviceStore.get(id) || {};
+  const btn = el('button', {type: 'button', class: st.ai ? '' : 'primary', 'data-f': 'ai'}, st.loading ? 'Đang phân tích…' : st.ai ? 'Phân tích lại' : 'Phân tích bằng AI');
+  btn.disabled = !!st.loading || !data.khoan_hien_tai.some(x => x.loai === 'chi');
+  btn.onclick = () => askAI(id, data, !!st.ai);
+  const box = el('section', {class: 'panel ai', 'aria-live': 'polite'}, el('div', {class: 'ai-top'}, el('h3', {}, `Nhận xét và gợi ý cho ${data.pham_vi.toLowerCase()}`), btn));
+  if (st.error) box.append(el('p', {class: 'note'}, st.error));
+  if (!st.ai) {
+    box.append(el('p', {class: 'muted', style: 'margin-top:8px'}, st.loading ? 'AI đang so sánh các tháng, có thể mất đến một phút.'
+      : 'So sánh các tháng và các năm, gợi ý khoản nên tăng, nên giảm và chỗ để dành. Khi bấm, tên khoản và số tiền trong Sheet được gửi tới Google Gemini. Với gói miễn phí, Google có thể dùng nội dung này để cải thiện sản phẩm. Ghi chú ở cột C không được gửi.'));
+    return box;
+  }
+  const a = st.ai, now = new Map(data.khoan_hien_tai.map(x => [x.ten, x])), money = n => fmt(n) + ' đ';
+  box.append(el('p', {class: 'lead'}, a.tong_quan));
+  if (a.so_sanh.length) box.append(el('dl', {}, ...a.so_sanh.map(x => el('div', {}, el('dt', {}, x.tieu_de), el('dd', {}, x.noi_dung)))));
+  // Nhãn tăng/giảm và số dôi ra tính từ số thật, không lấy theo lời AI.
+  const seen = new Set();
+  const tips = a.khoan.filter(x => now.get(x.ten)?.loai === 'chi' && x.muc_de_xuat >= 0 && !seen.has(x.ten) && seen.add(x.ten))
+    .map(x => ({...x, cur: now.get(x.ten).so_tien, d: x.muc_de_xuat - now.get(x.ten).so_tien})).sort((p, q) => p.d - q.d);
+  if (tips.length) box.append(el('h4', {}, 'Khoản nên tăng, nên giảm mỗi tháng'), ...tips.map(x => el('div', {class: 'tip'},
+    el('span', {class: 'act'}, x.d < 0 ? '↓ Giảm' : x.d > 0 ? '↑ Tăng' : '= Giữ'), el('strong', {}, x.ten),
+    el('span', {class: 'amt'}, x.d ? `${money(x.cur)} còn ${money(x.muc_de_xuat)}`.replace('còn', x.d > 0 ? 'lên' : 'còn') : money(x.cur)), el('p', {}, x.ly_do))));
+  const freed = -tips.reduce((t, x) => t + x.d, 0), spare = freed + data.con_lai_moi_thang;
+  const puts = a.tiet_kiem.filter(x => x.so_tien > 0), sum = puts.reduce((t, x) => t + x.so_tien, 0);
+  if (tips.length) box.append(el('p', {class: 'sum'}, spare > 0 ? `Nếu làm theo, mỗi tháng có thể để dành thêm ${money(spare)}, đã tính cả phần còn lại.` : 'Theo gợi ý này, mỗi tháng chưa dư tiền để dành thêm.'));
+  if (puts.length && spare > 0) {
+    box.append(el('h4', {}, 'Đưa tiền dư vào đâu'), ...puts.map(x => el('div', {class: 'tip'}, el('span', {class: 'act'}, 'Để dành'), el('strong', {}, x.ten), el('span', {class: 'amt'}, money(x.so_tien)), el('p', {}, x.ly_do))));
+    if (sum > spare) box.append(el('p', {class: 'note'}, `Tổng AI phân bổ là ${money(sum)}, nhiều hơn số tiền dư. Hãy giảm bớt hoặc bấm Phân tích lại.`));
+  }
+  box.append(el('p', {class: 'muted', style: 'margin-top:18px'}, 'AI có thể sai và không biết hết hoàn cảnh gia đình. Xem đây là gợi ý để hai vợ chồng cùng bàn.'));
+  return box;
+}
+
 function draw() {
   const app = $('app'), focus = document.activeElement?.getAttribute?.('data-f');
   tip.hidden = true;
   const out = [];
-  if (isDemo) out.push(el('p', {class: 'note'}, 'Đang xem số liệu mẫu, không phải số liệu thật.'));
   if (!model.months.length) out.push(el('p', {class: 'note'}, 'Không tìm thấy tháng nào. Tiêu đề mỗi khối cần có dạng "Tháng 9/2026" ở 5 dòng đầu của Sheet.'));
   else {
     if (!pick || !chosen().length) { const last = model.months.at(-1); pick = {y: last.y, m: last.m}; }
     const ms = chosen(), pad = innerWidth <= 520 ? 32 : 48;
-    out.push(calendar(), summary(ms), details(ms),
+    out.push(calendar(), summary(ms), details(ms), advice(ms),
       trend(pick.y === 'all' ? ms : model.months.filter(m => m.y === pick.y), app.clientWidth - pad));
   }
   if (model.accounts.length) out.push(el('section', {class: 'panel'}, el('h3', {}, 'Các khoản trong tài khoản'), bars(model.accounts, 'thu')));
@@ -354,7 +430,7 @@ function draw() {
   if (focus) app.querySelector(`[data-f="${focus}"]`)?.focus({preventScroll: true});
   tip.hidden = true;
 }
-function render(data, demo) { model = parse(data); if (isDemo !== !!demo) pick = null; isDemo = !!demo; draw(); }
+function render(data) { model = parse(data); draw(); }
 let lastWidth = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if ($('app').childElementCount) draw(); } });
 
@@ -366,18 +442,21 @@ const store = {
 };
 let session = null, busy = false;
 function showGate(msg) {
-  session = null; $('app').replaceChildren(); $('gate').hidden = !!(SCRIPT_URL && ACCESS_KEY && msg); $('fail').hidden = !$('gate').hidden; $('failMsg').textContent = msg || ''; $('urlBox').hidden = !!SCRIPT_URL;
+  session = null; adviceStore.clear(); $('app').replaceChildren(); $('gate').hidden = !!(SCRIPT_URL && ACCESS_KEY && msg); $('fail').hidden = !$('gate').hidden; $('failMsg').textContent = msg || ''; $('urlBox').hidden = !!SCRIPT_URL;
   $('share').hidden = $('reload').hidden = $('lock').hidden = true; $('status').textContent = '';
   $('error').hidden = !msg; $('error').textContent = msg || '';
+}
+// text/plain để trình duyệt không gửi preflight, Apps Script không hỗ trợ preflight.
+async function post(s, extra) {
+  const res = await fetch(s.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({key: s.key, ...extra})});
+  return res.json();
 }
 async function load(s) {
   if (busy) return; busy = true; $('status').textContent = 'Đang tải…';
   try {
-    // text/plain để trình duyệt không gửi preflight, Apps Script không hỗ trợ preflight.
-    const res = await fetch(s.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({key: s.key})});
-    const data = await res.json();
+    const data = await post(s);
     if (data.error) throw Object.assign(new Error(data.error), {badKey: data.badKey});
-    render(data); session = s;
+    session = s; render(data);
     store.set('ct_key', s.key, s.keep); store.set('ct_url', s.url, s.keep);
     $('gate').hidden = $('fail').hidden = true; $('reload').hidden = false; $('lock').hidden = !!ACCESS_KEY;
     $('share').hidden = !!ACCESS_KEY || location.protocol === 'file:';
@@ -406,22 +485,6 @@ $('reload').onclick = () => session && load(session);
 $('lock').onclick = () => { store.clear(); $('key').value = ''; showGate(); };
 setInterval(() => session && !document.hidden && load(session), REFRESH_MINUTES * 60000);
 
-function sample() {
-  const names = ['Tiền đóng hội', 'Tiền gửi tiết kiệm', 'Tiền nhà', 'Tiền ăn', 'Quần áo', 'Tiền xăng xe', 'Chi phí phát sinh'];
-  const values = Array.from({length: 10}, () => []);
-  [['Tổng quỹ', 50e6], ['Quỹ khẩn cấp', 20e6, 'ví dụ ghi chú'], ['Quỹ du lịch', 30e6]].forEach((r, i) => values[i] = r);
-  [10, 11, 12, 1].forEach((m, i) => {
-    const c = 4 + i * 4, v = [2e6, 3e6, 4e6, 3e6 + i * 2e5, 5e5 + i * 3e5, 4e5, 1e6 - i * 2e5];
-    const chi = v.slice(2).reduce((a, b) => a + b, 0), thu = 16e6 + i * 5e5;
-    const put = (r, k, x) => values[r][c + k] = x;
-    put(0, 0, `Tháng ${m}/${m === 1 ? 2031 : 2030}`); put(1, 0, 'Tổng hợp'); put(1, 2, 'Chi tiết các khoản chi');
-    [['Tổng thu', thu], ['Lương A', 10e6], ['Lương B', thu - 10e6], ['Tiền gửi tk', 5e6], ['Tổng chi', chi], ['Còn lại', thu - chi - 5e6]].forEach((r, j) => { put(2 + j, 0, r[0]); put(2 + j, 1, r[1]); });
-    put(2, 2, 'Nội dung'); put(2, 3, 'Số tiền'); names.forEach((t, j) => { put(3 + j, 2, t); put(3 + j, 3, v[j]); });
-  });
-  const full = values.map(r => Array.from({length: 20}, (_, i) => r[i] ?? ''));
-  return {values: full, display: full.map(r => r.map(x => typeof x === 'number' ? fmt(x) : x))};
-}
-$('demo').onclick = () => { $('gate').hidden = true; $('lock').hidden = false; $('status').textContent = ''; render(sample(), true); };
 
 function start() {
   const h = new URLSearchParams(location.hash.slice(1));
